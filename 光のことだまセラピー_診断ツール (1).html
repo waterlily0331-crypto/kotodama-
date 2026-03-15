@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>✨ 光のことだまセラピー｜90問診断</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Hiragino Mincho ProN','游明朝','YuMincho',serif;background:#FBF6EE;color:#2D2720;font-size:15px;line-height:1.7;}
+
+/* ヘッダー */
+.hd{background:linear-gradient(135deg,#2D2720 0%,#4A3728 100%);color:#E8D5B0;text-align:center;padding:32px 20px 24px;}
+.hd-sub{font-size:10px;letter-spacing:.4em;color:#C9A96E;margin-bottom:12px;}
+.hd h1{font-size:20px;font-weight:400;letter-spacing:.15em;line-height:1.6;}
+.hd h1 span{color:#C9A96E;font-weight:700;}
+.hd-desc{font-size:11px;margin-top:10px;color:#B8A898;letter-spacing:.1em;}
+.gold-bar{width:40px;height:2px;background:#C9A96E;margin:14px auto 0;}
+
+/* スクリーン管理 */
+.pg{display:none;}
+.pg.show{display:block;}
+
+/* ── 開始画面 ── */
+#pg-start{padding:20px 16px 40px;}
+.card{background:#fff;border:1px solid rgba(201,169,110,.25);border-radius:8px;padding:22px 18px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+.card h2{font-size:13px;color:#C9A96E;letter-spacing:.15em;margin-bottom:12px;}
+.card p{font-size:13px;line-height:2;color:#4A3728;}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+.sg-item{background:#F5EDD8;border-radius:6px;padding:12px;display:flex;align-items:center;gap:10px;}
+.sg-num{font-size:24px;color:#C9A96E;font-family:Georgia,serif;min-width:20px;}
+.sg-txt{font-size:11px;line-height:1.5;color:#4A3728;}
+.name-label{font-size:12px;color:#C9A96E;letter-spacing:.15em;margin-bottom:10px;display:block;}
+.name-input{width:100%;border:none;border-bottom:1px solid rgba(201,169,110,.5);padding:10px 4px;font-size:16px;font-family:inherit;background:transparent;outline:none;color:#2D2720;}
+.name-input::placeholder{color:rgba(74,55,40,.3);font-size:14px;}
+.btn-start{width:100%;padding:20px;background:linear-gradient(135deg,#C9A96E,#B8923E);color:#fff;border:none;border-radius:8px;font-size:16px;font-family:inherit;letter-spacing:.2em;cursor:pointer;box-shadow:0 4px 16px rgba(201,169,110,.4);margin-top:4px;}
+
+/* ── 問題画面 ── */
+#pg-quiz{padding:0 0 60px;}
+.el-header{padding:20px 16px 8px;background:#fff;border-bottom:3px solid;}
+.el-header .el-name{font-size:17px;font-weight:400;letter-spacing:.1em;}
+.el-header .el-theme{font-size:11px;color:#888;margin-top:2px;}
+.q-block{padding:16px;border-bottom:1px solid rgba(201,169,110,.12);}
+.q-block:nth-child(even){background:rgba(251,246,238,.6);}
+.q-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.q-no{font-size:10px;color:#C9A96E;font-family:Georgia,serif;letter-spacing:.1em;min-width:28px;}
+.q-cat{font-size:10px;background:#C9A96E;color:#fff;padding:2px 8px;border-radius:3px;letter-spacing:.05em;}
+.q-txt{font-size:14px;line-height:1.85;color:#2D2720;margin-bottom:12px;}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.opt{border:1.5px solid rgba(201,169,110,.3);background:#fff;border-radius:8px;padding:14px 4px;text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none;transition:all .15s;}
+.opt.on{background:#C9A96E;border-color:#C9A96E;color:#fff;}
+.opt-n{font-size:22px;font-family:Georgia,serif;display:block;line-height:1;}
+.opt-l{font-size:9px;margin-top:4px;display:block;line-height:1.3;opacity:.8;}
+.opt.on .opt-l{opacity:.95;}
+
+/* 進捗バー */
+.prog-wrap{position:sticky;top:0;z-index:99;background:#fff;border-bottom:1px solid rgba(201,169,110,.2);padding:10px 16px;}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:6px;}
+.prog-bar{height:4px;background:rgba(201,169,110,.2);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:#C9A96E;border-radius:2px;transition:width .3s;}
+
+/* 送信ボタン */
+.submit-area{padding:24px 16px;}
+.btn-submit{width:100%;padding:20px;background:linear-gradient(135deg,#C9A96E,#B8923E);color:#fff;border:none;border-radius:8px;font-size:16px;font-family:inherit;letter-spacing:.15em;cursor:pointer;box-shadow:0 4px 16px rgba(201,169,110,.4);}
+.btn-submit:disabled{background:#ccc;box-shadow:none;}
+.submit-note{text-align:center;font-size:12px;color:#999;margin-top:10px;}
+
+/* ── 結果画面 ── */
+#pg-result{padding:0 0 60px;}
+.res-hero{background:linear-gradient(135deg,#2D2720,#4A3728);color:#E8D5B0;text-align:center;padding:28px 16px;}
+.res-hero h2{font-size:14px;letter-spacing:.2em;color:#C9A96E;margin-bottom:6px;}
+.res-hero .res-name{font-size:20px;font-weight:400;}
+.res-hero .res-sub{font-size:11px;color:#B8A898;margin-top:6px;}
+.res-sec{margin:16px 16px 0;background:#fff;border-radius:8px;border:1px solid rgba(201,169,110,.2);padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+.res-sec h3{font-size:11px;letter-spacing:.2em;color:#C9A96E;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(201,169,110,.2);}
+/* サマリー */
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sum-item{background:#F5EDD8;border-radius:6px;padding:14px 12px;}
+.sum-lbl{font-size:9px;letter-spacing:.2em;color:#C9A96E;margin-bottom:4px;}
+.sum-val{font-size:18px;font-family:Georgia,serif;color:#2D2720;}
+.sum-sub{font-size:10px;color:#888;margin-top:3px;}
+/* エレメントバー */
+.el-row{margin-bottom:12px;}
+.el-row:last-child{margin-bottom:0;}
+.el-info{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.el-lbl{font-size:13px;color:#2D2720;}
+.el-pts{font-size:12px;color:#888;font-family:Georgia,serif;}
+.bar-bg{background:rgba(201,169,110,.15);height:10px;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;}
+.el-status{font-size:10px;margin-top:3px;padding:3px 8px;border-radius:3px;display:inline-block;color:#fff;}
+/* 判定表 */
+.judge-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.judge-item{border-radius:6px;padding:10px 12px;border:1px solid rgba(201,169,110,.15);}
+.judge-range{font-size:13px;font-family:Georgia,serif;color:#C9A96E;display:block;margin-bottom:3px;}
+.judge-lbl{font-size:11px;font-weight:700;color:#2D2720;}
+.judge-desc{font-size:10px;color:#888;margin-top:2px;line-height:1.5;}
+/* マトリックス */
+.mtx{width:100%;border-collapse:collapse;font-size:11px;}
+.mtx th{background:#F5EDD8;color:#4A3728;padding:7px 4px;text-align:center;border:1px solid rgba(201,169,110,.2);font-size:10px;letter-spacing:.05em;}
+.mtx td{padding:7px 4px;text-align:center;border:1px solid rgba(201,169,110,.12);color:#2D2720;font-family:Georgia,serif;}
+.mtx .el-td{text-align:left;font-family:inherit;font-size:11px;padding-left:6px;}
+.mtx .tot{color:#C9A96E;font-weight:700;font-size:13px;}
+/* KON/CP */
+.type-row{margin-bottom:14px;}
+.type-row:last-child{margin-bottom:0;}
+.type-info{display:flex;justify-content:space-between;margin-bottom:5px;}
+.type-lbl{font-size:13px;color:#2D2720;}
+.type-pts{font-size:12px;color:#888;}
+.type-bar-bg{background:rgba(201,169,110,.15);height:10px;border-radius:5px;overflow:hidden;}
+.type-bar-fill{height:100%;border-radius:5px;}
+/* ポイント */
+.point-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(201,169,110,.1);}
+.point-item:last-child{border-bottom:none;padding-bottom:0;}
+.point-icon{font-size:18px;min-width:28px;text-align:center;}
+.point-txt{font-size:13px;line-height:1.8;color:#4A3728;}
+.point-txt strong{color:#2D2720;}
+/* アクションボタン */
+.action-area{padding:20px 16px 0;}
+.btn-print{width:100%;padding:18px;background:linear-gradient(135deg,#C9A96E,#B8923E);color:#fff;border:none;border-radius:8px;font-size:15px;font-family:inherit;letter-spacing:.15em;cursor:pointer;box-shadow:0 4px 16px rgba(201,169,110,.4);margin-bottom:10px;}
+.btn-retry{width:100%;padding:16px;background:transparent;border:1.5px solid rgba(201,169,110,.4);color:#4A3728;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;}
+
+/* アラート */
+.alert-box{background:#FFF3CD;border:1px solid #C9A96E;border-radius:6px;padding:12px 14px;font-size:12px;color:#856404;margin:0 16px 16px;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<!-- ヘッダー（常時表示） -->
+<div class="hd">
+  <div class="hd-sub">✦ HIKARI NO KOTODAMA THERAPY ✦</div>
+  <h1>光のことだまセラピー<br><span>90問セルフ診断</span></h1>
+  <div class="hd-desc">〜 本音で生きる自分になる！潜在意識のバージョンアップ 〜</div>
+  <div class="gold-bar"></div>
+</div>
+
+<!-- ① 開始画面 -->
+<div id="pg-start" class="pg show">
+  <div style="padding:20px 16px 40px;">
+    <div class="card">
+      <h2>✦ 答え方のルール</h2>
+      <p>理想の自分ではなく、<strong>「素の状態の正直な自分」</strong>で答えてください。</p>
+      <p style="margin-top:8px;font-size:12px;color:#C9A96E;">「１」と「２」で迷う → <strong>「２」</strong>を選ぶ<br>「２」と「３」で迷う → <strong>「３」</strong>を選ぶ</p>
+      <div class="score-grid">
+        <div class="sg-item"><span class="sg-num">０</span><span class="sg-txt">過去も現在も全くない</span></div>
+        <div class="sg-item"><span class="sg-num">１</span><span class="sg-txt">過去にはあったが今はない</span></div>
+        <div class="sg-item"><span class="sg-num">２</span><span class="sg-txt">時々ある</span></div>
+        <div class="sg-item"><span class="sg-num">３</span><span class="sg-txt">よくある</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <label class="name-label">お名前（ニックネームでもOK）</label>
+      <input class="name-input" id="nameInput" type="text" placeholder="例）さくら" maxlength="20">
+    </div>
+    <button class="btn-start" id="btnStart">✨ 診断をはじめる（全90問）</button>
+  </div>
+</div>
+
+<!-- ② 問題画面 -->
+<div id="pg-quiz" class="pg">
+  <div class="prog-wrap">
+    <div class="prog-row">
+      <span id="progEl">🔥 火（ひ）</span>
+      <span id="progNum">0 / 90 回答済み</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+  <div id="quizBody"></div>
+  <div class="submit-area">
+    <button class="btn-submit" id="btnSubmit" disabled>結果を見る ✨</button>
+    <div class="submit-note" id="submitNote">全90問に回答するとボタンが押せます</div>
+  </div>
+</div>
+
+<!-- ③ 結果画面 -->
+<div id="pg-result" class="pg">
+  <div class="res-hero">
+    <h2>✦ 診断結果 ✦</h2>
+    <div class="res-name" id="resName"></div>
+    <div class="res-sub" id="resDate"></div>
+  </div>
+  <div id="resBody"></div>
+  <div class="action-area">
+    <button class="btn-print" id="btnPrint">🖨 結果をスクリーンショット／印刷</button>
+    <button class="btn-retry" id="btnRetry">もう一度やり直す</button>
+  </div>
+  <div style="height:40px;"></div>
+</div>
+
+<script>
+// ─── データ ───
+var EL = [
+  {id:'fire',  name:'🔥 火（ひ）',   theme:'行動・情熱・決断',           color:'#E8603C'},
+  {id:'water', name:'💧 水（みず）', theme:'感情・愛・人間関係',           color:'#4A90C4'},
+  {id:'wind',  name:'🌬 風（かぜ）', theme:'思考・知識・コミュニケーション', color:'#5BAA90'},
+  {id:'earth', name:'🌱 地（ち）',   theme:'現実・お金・身体・豊かさ',     color:'#8B6914'},
+  {id:'sky',   name:'☁ 空（くう）',  theme:'使命・本質・ビジョン・統合',   color:'#9B7EC8'}
+];
+
+var QS = [
+  {el:'fire', cat:'C-K', t:'「失敗すると周りに迷惑をかける」と不安になる'},
+  {el:'fire', cat:'C-K', t:'やりたいことがあっても、やる前に諦めて安全策を選んでしまう'},
+  {el:'fire', cat:'C-K', t:'相手の反応を見るために、わざと不機嫌なふりをすることがある'},
+  {el:'fire', cat:'C-O', t:'「なんで思い通りに動かないんだ！」と、自分や相手に心の中で怒ってしまう'},
+  {el:'fire', cat:'C-O', t:'アドバイスをされると「否定された」と感じ、反射的に反論したくなったり、不機嫌になったりする'},
+  {el:'fire', cat:'C-O', t:'自分の思い通りにならない時、無言の圧や不機嫌なオーラで周囲をコントロールしようとする'},
+  {el:'fire', cat:'C-N', t:'難しいと感じた瞬間、「面倒だ」と考え、楽な道を選択したくなる'},
+  {el:'fire', cat:'C-N', t:'夢はあるが、叶えるための地道な努力は面倒だと感じる'},
+  {el:'fire', cat:'C-N', t:'まだ動いていないのに、なぜか疲れた気分になる'},
+  {el:'fire', cat:'P-K', t:'何かをしようとすると「目立つな」と心の中の声が命じる'},
+  {el:'fire', cat:'P-K', t:'「周りの人がどう思うか」という基準で、自分の行動をジャッジしてしまう'},
+  {el:'fire', cat:'P-K', t:'「休むな、弱音を吐くな」と自分を追い込む行動をしてしまう'},
+  {el:'fire', cat:'P-O', t:'「早く！テキパキやって！」と、自分や他人を急かしたくなる'},
+  {el:'fire', cat:'P-O', t:'「私は正しい、間違っているのは周りだ」と感じることがある'},
+  {el:'fire', cat:'P-O', t:'家庭、職場、コミュニティなどで「私がいないとこの場は回らない」と思う'},
+  {el:'fire', cat:'P-N', t:'責任ある立場から逃げ、「私はサポート役でいい」と思う'},
+  {el:'fire', cat:'P-N', t:'自分のミスを周囲の責任にして、真の原因分析や改善を避けることがある'},
+  {el:'fire', cat:'P-N', t:'集中力や行動力が長続きせず、物事を途中で投げ出すことがある'},
+  {el:'water',cat:'C-K', t:'相手が不機嫌な時「自分のせいだ」と思い、罪悪感を感じてしまう'},
+  {el:'water',cat:'C-K', t:'嫌われるのが怖くて、大切な人にも、なかなか本音を言えない'},
+  {el:'water',cat:'C-K', t:'相手の態度で自分の価値を決めることがある'},
+  {el:'water',cat:'C-O', t:'言葉で伝えなくても、態度などで「察して欲しい」'},
+  {el:'water',cat:'C-O', t:'自分の気持ちに共感してもらえないと、怒りが湧くことがある'},
+  {el:'water',cat:'C-O', t:'好きな相手には、何よりも自分を優先して欲しい'},
+  {el:'water',cat:'C-N', t:'「だって悲しい（ショックだった）んだもん」を理由に、やるべきことをしないことがある'},
+  {el:'water',cat:'C-N', t:'自分の心のケアや精神的なサポートを、他人がやってくれたらいいのにと思っている'},
+  {el:'water',cat:'C-N', t:'過去の心の傷を「動けない理由」や「トラウマ」として、現在うまくいっていない理由に使っていると思う'},
+  {el:'water',cat:'P-K', t:'愛されるためには、相手に尽くさなければならないと思う'},
+  {el:'water',cat:'P-K', t:'「人に迷惑をかけるな、甘えるな」という声が心の中で響く'},
+  {el:'water',cat:'P-K', t:'自分より他人を優先させるのが正しいと思う'},
+  {el:'water',cat:'P-O', t:'自分の価値観にあわせてくれない人は「愛がない」と思う'},
+  {el:'water',cat:'P-O', t:'「あなたのため」と言いながら相手をコントロールしようとする傾向がある'},
+  {el:'water',cat:'P-O', t:'心配を理由に、つい手助けをしてしまう'},
+  {el:'water',cat:'P-N', t:'傷つきたくないので、人と深い関係になるのを避けている'},
+  {el:'water',cat:'P-N', t:'揉め事が嫌で、大切な話し合いを避けて「うやむや」にしがち'},
+  {el:'water',cat:'P-N', t:'「心が整ってからはじめる」「やる気がおきない」など、感情を理由に行動しないことがある'},
+  {el:'wind', cat:'C-K', t:'質問されても「私は頭が悪いから」と、誰かが答えをくれるのを待つことがある'},
+  {el:'wind', cat:'C-K', t:'情報を集めすぎて、判断できずに振り回されてしまうことがある'},
+  {el:'wind', cat:'C-K', t:'自分の意見を言って「変な人」だと思われたくない'},
+  {el:'wind', cat:'C-O', t:'正論で相手を論破したくなることがある'},
+  {el:'wind', cat:'C-O', t:'「普通はこうでしょ」「常識的に考えて」と心の中で思う'},
+  {el:'wind', cat:'C-O', t:'「自分がもう知っている」内容には、聞く価値がないと感じる'},
+  {el:'wind', cat:'C-N', t:'自分で調べるよりも「誰かに聞く」ほうが楽だと思う'},
+  {el:'wind', cat:'C-N', t:'理想の未来を語るのは楽しいけれど、具体的な「今日やるリスト」を作って実行するのは面倒'},
+  {el:'wind', cat:'C-N', t:'難しい話になると「要するにこういうことでしょ？」と、強引に話をまとめて終わらせたくなる'},
+  {el:'wind', cat:'P-K', t:'「間違えてはいけない」ので、完璧な根拠がないと動けないと感じる'},
+  {el:'wind', cat:'P-K', t:'「常識的に考えてありえない」ことは、やってみたいと思っても挑戦しない'},
+  {el:'wind', cat:'P-K', t:'効率よく物事を進めたい、ムダな時間はもったいないと感じる'},
+  {el:'wind', cat:'P-O', t:'話の途中で「いや、それは〇〇でしょ」と相手の意見を否定したくなることがある'},
+  {el:'wind', cat:'P-O', t:'「〇〇的には～」など、根拠をあげて自分の考えが正しいことを証明したくなることがある'},
+  {el:'wind', cat:'P-O', t:'「あなたの考えはここがズレている」と、相手の話を分析して指摘したくなることがある'},
+  {el:'wind', cat:'P-N', t:'「私には無理」「難しそう」と、新しいツールや変化を学ぶことから逃げたくなることがある'},
+  {el:'wind', cat:'P-N', t:'批判されるのが怖くて、自分の意見をあいまいにして、逃げ道をのこしておくことがある'},
+  {el:'wind', cat:'P-N', t:'ネットの噂や誰かの意見を鵜呑みにして、事実を確かめずに判断を下してしまったことがある'},
+  {el:'earth',cat:'C-K', t:'「お金は使うとなくなる（減る）」という恐怖があり、自分を喜ばせる使い方ができていないと感じる'},
+  {el:'earth',cat:'C-K', t:'「限界まで働くのが当たり前」だと考え、倒れるまで心や体のケアを後回しにしてしまう'},
+  {el:'earth',cat:'C-K', t:'買い物も、やりたいことも「価格」を基準に選ぶ癖がついている'},
+  {el:'earth',cat:'C-O', t:'「お金は減らさないのが賢い」と、お金を使う人をどこかで軽率だと感じている'},
+  {el:'earth',cat:'C-O', t:'「年収」や「結果」で人の価値を判断することがある'},
+  {el:'earth',cat:'C-O', t:'「私のやり方が一番確実」と思うので、もし損をしていてもやり方を変えたくない'},
+  {el:'earth',cat:'C-N', t:'「なんとかなる」と思い、家計の収入・支出をチェックしていない'},
+  {el:'earth',cat:'C-N', t:'「面倒な手続き」があるときには、見なかったことにしようとする'},
+  {el:'earth',cat:'C-N', t:'地道にコツコツ積み上げるのは面倒なので、一攫千金や棚ぼたを期待している'},
+  {el:'earth',cat:'P-K', t:'お金を楽に受け取ることに罪悪感がある'},
+  {el:'earth',cat:'P-K', t:'「将来のために今は我慢すべきだ」と思う'},
+  {el:'earth',cat:'P-K', t:'「安定した道（例：学校、会社、有名な〇〇）以外の選択肢は危険だ」と思う'},
+  {el:'earth',cat:'P-O', t:'「お金を稼いでいる方が偉い」という基準で、家庭内や職場の立場を判断してしまう'},
+  {el:'earth',cat:'P-O', t:'結果が出ない努力には「価値がない」と思う'},
+  {el:'earth',cat:'P-O', t:'自分が相手に与えた愛・お金・エネルギーの量などで、愛の深さを測ってしまう'},
+  {el:'earth',cat:'P-N', t:'「準備が整ったら始める」と考えていることがあるが、実際に必要だと思う準備は進めていない'},
+  {el:'earth',cat:'P-N', t:'自分の才能や価値をお金に変える、具体的な工夫をしていない'},
+  {el:'earth',cat:'P-N', t:'支払い、公的な手続き、病院の予約など「面倒だ」と後回しにしている'},
+  {el:'sky',  cat:'C-K', t:'自分の人生経験は「誰にでもある普通のこと」だと思う'},
+  {el:'sky',  cat:'C-K', t:'SNS等で発信をしたいが「どうせ誰も見ていない」とやる気がでない'},
+  {el:'sky',  cat:'C-K', t:'集まりやミーティングなどで、「私が言っても変わらない」と自分の意見を言わずに終わることが多い'},
+  {el:'sky',  cat:'C-O', t:'精神的・哲学的・宇宙的なテーマの話について、自分は他人より理解していると思う'},
+  {el:'sky',  cat:'C-O', t:'まだ何かを成し遂げていないのに、自分は大きな役割を持っているという万能感がある'},
+  {el:'sky',  cat:'C-O', t:'「私の良さが分からない人は、感性やレベルが低い」と感じることがある'},
+  {el:'sky',  cat:'C-N', t:'「タイミングが来れば自然に叶う」と、具体的な努力や行動をしていない'},
+  {el:'sky',  cat:'C-N', t:'自分の夢や目標に、具体的な日付（期限）を入れるのが怖い'},
+  {el:'sky',  cat:'C-N', t:'動き出す直前になると、家族や自分に体調不良がおきることがある'},
+  {el:'sky',  cat:'P-K', t:'自分の人生がうまくいかないのは、親の育て方や環境のせいだと思うことがある'},
+  {el:'sky',  cat:'P-K', t:'親や周囲に言われた「お前には無理だ」という言葉を今も覚えている'},
+  {el:'sky',  cat:'P-K', t:'物事が順調に進むと、何か悪いことが起きるのではと不安になる'},
+  {el:'sky',  cat:'P-O', t:'夢や理想を語る人を見ると、つい現実の厳しさを教えたくなる'},
+  {el:'sky',  cat:'P-O', t:'情熱的に動いている人を見ると「理想論だ」と頭の中でジャッジしてしまう'},
+  {el:'sky',  cat:'P-O', t:'他人の提案を「その方法は、以前やってみたけれどダメだった」と先回りして潰すことがある'},
+  {el:'sky',  cat:'P-N', t:'自分が主役になって責任を負うよりも、支える側に回る方が楽で安心だと思う'},
+  {el:'sky',  cat:'P-N', t:'本当はもっとやりたいことがあるのに、今の自分には無理だと言い聞かせ、蓋をしている'},
+  {el:'sky',  cat:'P-N', t:'自分の才能を認めてしまうと、今の「何もしていない自分」を正当化できなくなるのが怖い'}
+];
+
+// ─── 状態 ───
+var ans = new Array(90).fill(null);
+var userName = '';
+
+// ─── 画面切替（シンプル版） ───
+function showPage(id) {
+  var pages = document.querySelectorAll('.pg');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].className = 'pg';
+  }
+  document.getElementById(id).className = 'pg show';
+  window.scrollTo(0, 0);
+}
+
+// ─── 問題HTML生成 ───
+function buildQuiz() {
+  var html = '';
+  var lastEl = '';
+  for (var i = 0; i < QS.length; i++) {
+    var q = QS[i];
+    var el = null;
+    for (var e = 0; e < EL.length; e++) { if (EL[e].id === q.el) { el = EL[e]; break; } }
+
+    // エレメントヘッダー
+    if (q.el !== lastEl) {
+      html += '<div class="el-header" style="border-color:' + el.color + '">';
+      html += '<div class="el-name" style="color:' + el.color + '">' + el.name + '</div>';
+      html += '<div class="el-theme">' + el.theme + '</div></div>';
+      lastEl = q.el;
+    }
+
+    html += '<div class="q-block">';
+    html += '<div class="q-top">';
+    html += '<span class="q-no">Q' + (i+1) + '</span>';
+    html += '<span class="q-cat">' + q.cat + '</span>';
+    html += '</div>';
+    html += '<div class="q-txt">' + q.t + '</div>';
+    html += '<div class="opts" id="opts-' + i + '">';
+    var labels = ['全くない','今はない','時々ある','よくある'];
+    for (var n = 0; n < 4; n++) {
+      html += '<div class="opt" data-q="' + i + '" data-n="' + n + '">';
+      html += '<span class="opt-n">' + n + '</span>';
+      html += '<span class="opt-l">' + labels[n] + '</span>';
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  document.getElementById('quizBody').innerHTML = html;
+
+  // イベント設定（タッチ・クリック両対応）
+  var opts = document.querySelectorAll('.opt');
+  for (var j = 0; j < opts.length; j++) {
+    (function(btn) {
+      btn.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        selectOpt(parseInt(btn.getAttribute('data-q')), parseInt(btn.getAttribute('data-n')));
+      }, {passive: false});
+      btn.addEventListener('click', function() {
+        selectOpt(parseInt(btn.getAttribute('data-q')), parseInt(btn.getAttribute('data-n')));
+      });
+    })(opts[j]);
+  }
+}
+
+function selectOpt(qi, n) {
+  ans[qi] = n;
+
+  // UIを更新
+  var group = document.getElementById('opts-' + qi);
+  var btns = group.querySelectorAll('.opt');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = i === n ? 'opt on' : 'opt';
+  }
+
+  // 進捗更新
+  updateProgress();
+}
+
+function updateProgress() {
+  var done = 0;
+  for (var i = 0; i < ans.length; i++) { if (ans[i] !== null) done++; }
+  var pct = Math.round(done / 90 * 100);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progNum').textContent = done + ' / 90 回答済み';
+
+  // 現在のエレメント（最後に回答した問題のエレメント）
+  var lastAnswered = -1;
+  for (var i = ans.length - 1; i >= 0; i--) { if (ans[i] !== null) { lastAnswered = i; break; } }
+  if (lastAnswered >= 0) {
+    for (var e = 0; e < EL.length; e++) {
+      if (EL[e].id === QS[lastAnswered].el) {
+        document.getElementById('progEl').textContent = EL[e].name;
+        break;
+      }
+    }
+  }
+
+  var submitBtn = document.getElementById('btnSubmit');
+  var submitNote = document.getElementById('submitNote');
+  if (done === 90) {
+    submitBtn.disabled = false;
+    submitNote.textContent = '✅ 全問回答完了！ボタンを押して結果を見てください';
+    submitNote.style.color = '#C9A96E';
+  } else {
+    submitBtn.disabled = true;
+    submitNote.textContent = 'あと ' + (90 - done) + ' 問回答するとボタンが押せます';
+  }
+}
+
+// ─── 集計 ───
+function calcScores() {
+  var cats = ['C-K','C-O','C-N','P-K','P-O','P-N'];
+  var mtx = {};
+  for (var e = 0; e < EL.length; e++) {
+    mtx[EL[e].id] = {'C-K':0,'C-O':0,'C-N':0,'P-K':0,'P-O':0,'P-N':0};
+  }
+  for (var i = 0; i < QS.length; i++) {
+    var sc = ans[i] || 0;
+    mtx[QS[i].el][QS[i].cat] += sc;
+  }
+  var totals = {};
+  for (var e = 0; e < EL.length; e++) {
+    var t = 0;
+    for (var c = 0; c < cats.length; c++) t += mtx[EL[e].id][cats[c]];
+    totals[EL[e].id] = t;
+  }
+  var kon = {K:0,O:0,N:0};
+  var cp = {C:0,P:0};
+  for (var i = 0; i < QS.length; i++) {
+    var sc = ans[i] || 0;
+    if (QS[i].cat.indexOf('K') >= 0) kon.K += sc;
+    else if (QS[i].cat.indexOf('O') >= 0) kon.O += sc;
+    else kon.N += sc;
+    if (QS[i].cat[0] === 'C') cp.C += sc; else cp.P += sc;
+  }
+  var grandTotal = 0;
+  for (var e = 0; e < EL.length; e++) grandTotal += totals[EL[e].id];
+
+  var bestEl = EL[0];
+  for (var e = 1; e < EL.length; e++) {
+    if (totals[EL[e].id] > totals[bestEl.id]) bestEl = EL[e];
+  }
+
+  return {mtx: mtx, totals: totals, kon: kon, cp: cp, grandTotal: grandTotal, bestEl: bestEl};
+}
+
+function getStatus(sc) {
+  if (sc <= 15) return {label:'💡 使いにくい', bg:'#9B9B9B'};
+  if (sc <= 29) return {label:'✅ 整っている', bg:'#6BAE6E'};
+  if (sc <= 43) return {label:'🔶 要注意', bg:'#E8903C'};
+  return {label:'⚡ 最優先テーマ', bg:'#C03030'};
+}
+
+// ─── 結果表示 ───
+function showResult() {
+  var s = calcScores();
+  document.getElementById('resName').textContent = userName + ' さんの結果';
+  var now = new Date();
+  document.getElementById('resDate').textContent = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日';
+
+  var cats = ['C-K','C-O','C-N','P-K','P-O','P-N'];
+  var html = '';
+
+  // ── サマリー ──
+  var cpTotal = s.cp.C + s.cp.P || 1;
+  var konTotal = s.kon.K + s.kon.O + s.kon.N || 1;
+  html += '<div class="res-sec">';
+  html += '<h3>✦ 総合サマリー</h3>';
+  html += '<div class="sum-grid">';
+  html += '<div class="sum-item"><div class="sum-lbl">合計得点</div><div class="sum-val">' + s.grandTotal + '<span style="font-size:12px;color:#888"> / 270</span></div><div class="sum-sub">満点の' + Math.round(s.grandTotal/270*100) + '%</div></div>';
+  html += '<div class="sum-item"><div class="sum-lbl">最優先テーマ</div><div class="sum-val" style="font-size:16px;font-family:inherit;font-weight:400;">' + s.bestEl.name + '</div><div class="sum-sub">' + s.bestEl.theme + '</div></div>';
+  html += '</div>';
+  html += '<div style="margin-top:12px;background:#F5EDD8;border-radius:6px;padding:12px 14px;font-size:12px;line-height:1.8;color:#4A3728;">✨ <strong>スコアが高いエレメント ＝ 才能が眠っている場所</strong><br>点数が高いほど、あなたの光（才能）が眠っています！</div>';
+  html += '</div>';
+
+  // ── エレメント別 ──
+  html += '<div class="res-sec">';
+  html += '<h3>✦ エレメント別スコア（各最大54点）</h3>';
+  for (var e = 0; e < EL.length; e++) {
+    var el = EL[e];
+    var sc = s.totals[el.id];
+    var pct = Math.round(sc / 54 * 100);
+    var st = getStatus(sc);
+    html += '<div class="el-row">';
+    html += '<div class="el-info"><span class="el-lbl">' + el.name + '</span><span class="el-pts">' + sc + ' / 54</span></div>';
+    html += '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:' + el.color + '"></div></div>';
+    html += '<span class="el-status" style="background:' + st.bg + '">' + st.label + '</span>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  // ── 判定基準 ──
+  html += '<div class="res-sec">';
+  html += '<h3>✦ スコア判定基準</h3>';
+  html += '<div class="judge-grid">';
+  html += '<div class="judge-item" style="background:rgba(155,155,155,.06)"><span class="judge-range">0〜15点</span><div class="judge-lbl">💡 使いにくい</div><div class="judge-desc">テーマを無意識に避けている可能性</div></div>';
+  html += '<div class="judge-item" style="background:rgba(107,174,110,.06)"><span class="judge-range">16〜29点</span><div class="judge-lbl">✅ 整っている</div><div class="judge-desc">気づいた時に脳内で見直しを</div></div>';
+  html += '<div class="judge-item" style="background:rgba(232,144,60,.06)"><span class="judge-range">30〜43点</span><div class="judge-lbl">🔶 要注意レベル</div><div class="judge-desc">修正文で潜在意識を整えましょう</div></div>';
+  html += '<div class="judge-item" style="background:rgba(192,48,48,.06)"><span class="judge-range">44点以上</span><div class="judge-lbl">⚡ 最優先テーマ</div><div class="judge-desc">才能が眠っている最重要ポイント！</div></div>';
+  html += '</div></div>';
+
+  // ── マトリックス ──
+  html += '<div class="res-sec">';
+  html += '<h3>✦ 6大パターン × 5エレメント</h3>';
+  html += '<div style="overflow-x:auto"><table class="mtx">';
+  html += '<tr><th>エレメント</th><th>C-K</th><th>C-O</th><th>C-N</th><th>P-K</th><th>P-O</th><th>P-N</th><th>合計</th></tr>';
+  for (var e = 0; e < EL.length; e++) {
+    var el = EL[e];
+    html += '<tr>';
+    html += '<td class="el-td">' + el.name + '</td>';
+    for (var c = 0; c < cats.length; c++) html += '<td>' + s.mtx[el.id][cats[c]] + '</td>';
+    html += '<td class="tot">' + s.totals[el.id] + '</td>';
+    html += '</tr>';
+  }
+  html += '</table></div></div>';
+
+  // ── K・O・N ──
+  html += '<div class="res-sec">';
+  html += '<h3>✦ K・O・N 横断集計（各最大90点）</h3>';
+  var konDefs = [['K（勘違い）','#4A90C4'], ['O（王様）','#E8603C'], ['N（怠け者）','#5BAA90']];
+  var konVals = [s.kon.K, s.kon.O, s.kon.N];
+  for (var k = 0; k < 3; k++) {
+    var pct = Math.round(konVals[k] / 90 * 100);
+    var ratio = Math.round(konVals[k] / konTotal * 100);
+    html += '<div class="type-row">';
+    html += '<div class="type-info"><span class="type-lbl">' + konDefs[k][0] + '</span><span class="type-pts">' + konVals[k] + '点（' + ratio + '%）</span></div>';
+    html += '<div class="type-bar-bg"><div class="type-bar-fill" style="width:' + pct + '%;background:' + konDefs[k][1] + '"></div></div>';
+    html += '</div>';
+  }
+  html += '<div style="margin-top:12px;background:#F5EDD8;border-radius:6px;padding:10px 12px;font-size:11px;line-height:1.8;color:#4A3728;">一番比率の高いタイプから修正していきましょう</div>';
+  html += '</div>';
+
+  // ── C・P ──
+  html += '<div class="res-sec">';
+  html += '<h3>✦ C（チャイルド）・P（ペアレント）バランス（各最大135点）</h3>';
+  var cpDefs = [['C（インナーチャイルド）','#E8D5B0', s.cp.C], ['P（インナーペアレント）','#9B7EC8', s.cp.P]];
+  for (var cp2 = 0; cp2 < 2; cp2++) {
+    var pct = Math.round(cpDefs[cp2][2] / 135 * 100);
+    var ratio = Math.round(cpDefs[cp2][2] / cpTotal * 100);
+    html += '<div class="type-row">';
+    html += '<div class="type-info"><span class="type-lbl">' + cpDefs[cp2][0] + '</span><span class="type-pts">' + cpDefs[cp2][2] + '点（' + ratio + '%）</span></div>';
+    html += '<div class="type-bar-bg"><div class="type-bar-fill" style="width:' + pct + '%;background:' + cpDefs[cp2][1] + '"></div></div>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  // ── 読み方 ──
+  html += '<div class="res-sec">';
+  html += '<h3>✦ 読み方のポイント</h3>';
+  html += '<div class="point-item"><div class="point-icon">⭐</div><div class="point-txt"><strong>スコアが高いエレメント</strong> ＝ 最優先テーマ。才能が眠っている場所です！</div></div>';
+  html += '<div class="point-item"><div class="point-icon">🔑</div><div class="point-txt"><strong>K・O・N で最も高い項目</strong> ＝ あなたの心のクセの正体。</div></div>';
+  html += '<div class="point-item"><div class="point-icon">💫</div><div class="point-txt"><strong>C と P のバランス</strong>でインナーチャイルドとインナーペアレントの強さを確認。</div></div>';
+  html += '<div class="point-item"><div class="point-icon">✨</div><div class="point-txt">この結果をもとに、<strong>光のことだまセラピスト</strong>がセラピーを行います。スクリーンショットを撮ってセラピストにお送りください。</div></div>';
+  html += '</div>';
+
+  document.getElementById('resBody').innerHTML = html;
+  showPage('pg-result');
+}
+
+// ─── イベント設定 ───
+document.getElementById('btnStart').addEventListener('click', function() {
+  userName = document.getElementById('nameInput').value.trim() || '受講生さん';
+  buildQuiz();
+  showPage('pg-quiz');
+});
+document.getElementById('btnStart').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  userName = document.getElementById('nameInput').value.trim() || '受講生さん';
+  buildQuiz();
+  showPage('pg-quiz');
+});
+
+document.getElementById('btnSubmit').addEventListener('click', function() {
+  if (!this.disabled) showResult();
+});
+
+document.getElementById('btnPrint').addEventListener('click', function() {
+  window.print();
+});
+document.getElementById('btnPrint').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  window.print();
+});
+
+document.getElementById('btnRetry').addEventListener('click', function() {
+  ans = new Array(90).fill(null);
+  document.getElementById('nameInput').value = '';
+  showPage('pg-start');
+});
+document.getElementById('btnRetry').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  ans = new Array(90).fill(null);
+  document.getElementById('nameInput').value = '';
+  showPage('pg-start');
+});
+</script>
+</body>
+</html>
